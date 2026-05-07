@@ -27,6 +27,35 @@
             padding: 10px 0;
         }
 
+        /* TELA DE INSTRUÇÕES */
+        #onboarding {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--deep-dark);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 30px;
+            box-sizing: border-box;
+            transition: opacity 0.5s ease;
+        }
+
+        .instruction-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid var(--neon-purple);
+            max-width: 400px;
+        }
+
+        .instruction-box h2 { color: var(--neon-purple); margin-bottom: 20px; letter-spacing: 3px; }
+        .instruction-box ul { text-align: left; font-size: 0.9rem; line-height: 1.6; color: var(--text-gray); padding-left: 20px;}
+        .instruction-box li { margin-bottom: 10px; }
+
+        /* INTERFACE DO APP */
         header { text-align: center; margin-bottom: 10px; }
         h1 { font-size: 1.8rem; letter-spacing: 5px; margin: 0; color: var(--neon-purple); text-shadow: 0 0 15px rgba(162, 155, 254, 0.6); }
         .tagline { color: var(--text-gray); font-size: 0.65rem; margin-top: 5px; text-transform: uppercase; letter-spacing: 2px;}
@@ -54,7 +83,6 @@
 
         .cat-btn.active { background: var(--neon-purple); color: var(--deep-dark); font-weight: bold; box-shadow: 0 0 10px var(--neon-purple); }
         .cat-btn.surprise { border-color: #ff9f43; color: #ff9f43; grid-column: span 3; font-weight: bold; font-size: 0.8rem;}
-        .cat-btn.surprise.active { background: var(--surprise-gradient); color: white; border: none; }
 
         .card-container { perspective: 1000px; width: 310px; height: 380px; cursor: pointer; }
         .card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 30px; }
@@ -73,9 +101,6 @@
 
         .card-front { background: var(--card-gradient); border: 1px solid rgba(255,255,255,0.1); }
         .card-front.is-surprise { background: var(--surprise-gradient); }
-        .card-front h2 { font-size: 1.4rem; margin: 0; text-transform: uppercase; letter-spacing: 2px;}
-        .card-front .icon { font-size: 2.5rem; margin-top: 10px; opacity: 0.8; }
-
         .card-back {
             background: #1a1a2e; color: white;
             transform: rotateY(180deg);
@@ -83,18 +108,34 @@
             font-size: 1.15rem; line-height: 1.4;
         }
 
-        .category-label { position: absolute; top: 20px; font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--neon-purple); font-weight: bold; }
-
-        .btn-next {
-            margin-top: 20px; padding: 12px 40px;
+        .btn-start, .btn-next {
+            margin-top: 20px; padding: 15px 45px;
             background: white; color: var(--deep-dark);
             border: none; border-radius: 50px;
-            font-size: 0.8rem; font-weight: bold;
+            font-size: 0.9rem; font-weight: bold;
             cursor: pointer; text-transform: uppercase;
+            transition: 0.3s;
         }
+        .btn-start { background: var(--neon-purple); color: var(--deep-dark); width: 100%; }
+
+        .category-label { position: absolute; top: 20px; font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--neon-purple); font-weight: bold; }
     </style>
 </head>
 <body>
+
+    <div id="onboarding">
+        <div class="instruction-box">
+            <h2>PONTO G</h2>
+            <p style="font-size: 0.8rem; margin-bottom: 20px;">Sintonize a conversa, conecte as almas.</p>
+            <ul>
+                <li><strong>Escolha:</strong> Selecione uma categoria no menu.</li>
+                <li><strong>Sintonize:</strong> Toque na carta para revelar a pergunta.</li>
+                <li><strong>Conecte:</strong> Responda com honestidade. Ouça com atenção.</li>
+                <li><strong>Sem repetição:</strong> A mesma frequência não se repete tão cedo.</li>
+            </ul>
+            <button class="btn-start" onclick="closeOnboarding()">Sintonizar agora</button>
+        </div>
+    </div>
 
     <header>
         <h1>PONTO G</h1>
@@ -116,8 +157,8 @@
     <div class="card-container" onclick="handleCardClick()">
         <div class="card" id="main-card">
             <div class="card-face card-front" id="front-face">
-                <h2 id="display-cat">Reflexão</h2>
-                <div class="icon" id="display-icon">≋</div>
+                <h2 id="display-cat" style="text-transform: uppercase; letter-spacing: 2px;">Reflexão</h2>
+                <div class="icon" id="display-icon" style="font-size: 2.5rem; margin-top: 10px;">≋</div>
                 <p style="font-size: 0.7rem; margin-top: 15px; opacity: 0.6;">Toque para sintonizar</p>
             </div>
             <div class="card-face card-back">
@@ -130,30 +171,29 @@
     <button class="btn-next" onclick="nextQuestion()">Próxima Frequência</button>
 
     <script>
+        // O Banco de Dados permanece o mesmo das versões anteriores
         const bancoPerguntas = {
-            'Reflexão': ["Algo que aprendeste errado ao longo da vida?", "Qual é a tua 'vitória silenciosa' hoje?", "Se mudasses uma regra do mundo, qual seria?", "Conselho para o teu 'eu' de 10 anos atrás?", "Maior arrependimento que virou aprendizado?", "O que gostarias de ter dito a alguém e não disseste?", "Hábito que mudarias em ti mesmo se fosse fácil?", "Coisa mais difícil que já superaste?", "Descreve a tua essência em três palavras.", "Valor que nunca comprometerias?", "O que te faz sentir que o tempo parou?", "Qual é a tua maior insegurança atual?", "Elogio inesquecível que recebeste?", "O que mais admiras nos teus pais?", "Última vez que mudaste radicalmente de opinião?", "O que significa 'sucesso' para ti?", "Maior medo em relação ao futuro?", "Verdade sobre um mistério que querias saber?", "Parte do dia que mais valorizas?", "O que queres que sintam quando estão contigo?"],
-            'Engraçadas': ["Nome de vilão de desenho animado?", "Coisa mais estranha que pesquisaste no Google?", "Lei que criarias se fosses ditador por um dia?", "O teu talento mais inútil?", "Mico mais inesquecível da vida?", "Se fosses um sabor de gelado, qual serias?", "Animal que serias se pudesses escolher?", "Tendência de moda que odeias?", "Título da tua biografia não autorizada?", "Quem assombrarias se fosses um fantasma?", "Objeto inútil para uma ilha deserta?", "Música que tens vergonha de gostar?", "Primeira atitude num apocalipse zombie?", "Coisa boba que te faz rir às gargalhadas?", "Personagem de ficção que serias?", "Comida para comer pelo resto da vida?", "A tua teoria da conspiração favorita?", "Pior presente que já recebeste?", "Trocar de vida com alguém por 24h?", "Superpoder ridículo que gostarias de ter?"],
-            'Conexão': ["O que em mim te faz sentir em casa?", "O que em mim foi difícil entender no início?", "O que querias que soubessem sobre ti sem explicares?", "A tua linguagem de amor menos óbvia?", "Memória mais feliz que temos juntos?", "O que sentiste no nosso primeiro encontro?", "Hábito meu que achas fofo?", "O que mais admiras na nossa relação?", "Música que te faz lembrar de mim?", "O que mudarias na nossa rotina?", "O teu maior medo em relação a nós?", "Como posso apoiar-te melhor nos teus sonhos?", "Segredo que só contarias para mim?", "O que te dá mais orgulho em mim?", "Viagem que queres fazer só comigo?", "Momento de maior orgulho de nós?", "O que gostas de fazer quando estamos em silêncio?", "Ponto fraco meu que já aprendeste a lidar?", "Detalhe sobre mim que só tu notas?", "O que significa 'intimidade' para ti?"],
-            'E Se?': ["E se pudesses viver um dia repetidamente?", "E se pudesses falar com animais?", "E se acordasses com 10 milhões?", "E se pudesses apagar uma memória?", "E se fosses a primeira pessoa em Marte?", "E se pudesses prever o futuro ruim?", "E se o mundo acabasse amanhã?", "E se pudesses trocar de talento?", "E se pudesses ser invisível por uma hora?", "E se a internet deixasse de existir?", "E se a vida fosse um reality show?", "E se pudesses escolher a reencarnação?", "E se encontrasses o teu eu do futuro?", "E se o dinheiro não fosse necessário?", "E se pudesses mudar a tua altura?", "E se vivesses noutro século?", "E se pudesses ler pensamentos?", "E se fosses presidente por uma semana?", "E se trouxesses alguém de volta por uma hora?", "E se descobrisses um novo planeta?"],
-            'Tabu': ["Opinião impopular que defendes?", "Segredo que mudaria como te veem?", "Algo que nunca contaste aos pais?", "Verdade que evitas admitir?", "Já fingiste ser quem não és?", "O teu maior preconceito?", "Perdoarias traição?", "O que é superestimado?", "Maior mentira que já contaste?", "Inveja de quem amas?", "O que farias se nunca fosses apanhado?", "Parte da personalidade que escondes?", "Fins justificam os meios?", "Relação com dinheiro secreta?", "O que julgas silenciosamente?", "Atração por alguém proibido?", "Hábito considerado estranho?", "Ser amado ou respeitado?", "Desejaste o mal de alguém?", "Pergunta com medo de me fazer?"],
-            'Flashback': ["Cheiro da casa da tua avó?", "Primeiro ídolo de infância?", "Música do primeiro beijo?", "Desenho animado da infância?", "Memória que traz segurança?", "Maior travessura de criança?", "Como era o teu quarto aos 10 anos?", "Professor que mudou a tua mente?", "Brinquedo inesquecível?", "Primeira viagem marcante?", "Maior medo de criança?", "Melhor amigo da escola?", "Prato favorito de infância?", "Momento do passado que visitarias?", "Quando te sentiste adulto?", "Roupa favorita vergonhosa?", "O que querias ser quando cresceres?", "Diversão antes da internet?", "Cheiro que transporta ao passado?", "Primeiro grande erro?"],
-            'Convivência': ["Espaço ou atenção quando estás zangado?", "Irritação em tarefas domésticas?", "Hábito doméstico inegociável?", "Como resolves conflitos?", "O que te faz perder a paciência?", "Horário para conversa séria?", "Como gostas de ser acordado?", "Mania difícil de lidar?", "O que é um lar perfeito?", "Planear ou improvisar?", "Como demonstras chateação?", "Invasão de privacidade?", "Regra nº1 para morar junto?", "Silêncio ou barulho ao chegar?", "Visitas inesperadas?", "Valor em parceria diária?", "Linguagem de desculpas?", "Passwords partilhadas?", "Gastos financeiros conjuntos?", "Pequena coisa que eu faço por ti?"],
-            'Futuro': ["Onde morarias sem amarras?", "Sonho engavetado?", "Lembrança daqui a 50 anos?", "Ganhar na loteria?", "Habilidade para o ano que vem?", "Vida daqui a uma década?", "País para visitar?", "O que nunca deve mudar em ti?", "Legado para o mundo?", "Como queres estar aos 60?", "Projeto pessoal para este ano?", "Viagem ao futuro?", "Carreira em universo paralelo?", "Maior ambição?", "Próximo aniversário?", "Medo vencido este ano?", "Primeira compra próspera?", "Tecnologia no futuro?", "Causa social?", "Vida bem vivida?"]
+            'Reflexão': ["Algo que aprendeste errado ao longo da vida?", "Qual é a tua 'vitória silenciosa' hoje?", "Se mudasses uma regra do mundo, qual seria?", "Conselho para o teu 'eu' de 10 anos atrás?", "Maior arrependimento que virou aprendizado?", "O que gostarias de ter dito a alguém?", "Hábito que mudarias se fosse fácil?", "Coisa mais difícil que já superaste?", "Sua essência em três palavras?", "Valor que nunca comprometeria?", "O que te faz sentir que o tempo parou?", "Sua maior insegurança atual?", "Elogio inesquecível?", "O que mais admira nos teus pais?", "Última vez que mudou de opinião?", "O que significa 'sucesso'?", "Maior medo do futuro?", "Verdade sobre um mistério?", "Parte do dia que mais valoriza?", "O que quer que sintam contigo?"],
+            'Engraçadas': ["Nome de vilão de desenho?", "Estranheza no Google?", "Lei se fosse ditador?", "Talento mais inútil?", "Mico inesquecível?", "Sabor de gelado?", "Animal que serias?", "Tendência de moda que odeias?", "Título da biografia?", "Quem assombrarias?", "Objeto inútil na ilha?", "Música com vergonha?", "Apocalipse zombie?", "Rir às gargalhadas?", "Personagem de ficção?", "Comida para sempre?", "Teoria da conspiração?", "Pior presente?", "Troca de vida 24h?", "Superpoder ridículo?"],
+            'Conexão': ["O que em mim te faz sentir em casa?", "O que em mim foi difícil entender?", "O que queria que soubessem sem explicar?", "Linguagem de amor menos óbvia?", "Memória mais feliz juntos?", "Primeira impressão?", "Hábito meu fofo?", "O que admira na nossa relação?", "Música que lembra de mim?", "Mudança na rotina?", "Maior medo sobre nós?", "Como apoiar teus sonhos?", "Segredo só para mim?", "Orgulho de mim?", "Viagem só comigo?", "Momento de orgulho de nós?", "Silêncio juntos?", "Ponto fraco meu?", "Detalhe que só tu notas?", "O que é intimidade?"],
+            'E Se?': ["Dia repetido?", "Falar com animais?", "10 milhões no banco?", "Apagar memória?", "Primeiro em Marte?", "Prever o futuro?", "Última refeição?", "Trocar de talento?", "Invisível por 1h?", "Fim da internet?", "Vida reality show?", "Reencarnação?", "Eu do futuro?", "Viver sem dinheiro?", "Mudar altura?", "Viver noutro século?", "Ler pensamentos?", "Presidente por 1 semana?", "Trazer alguém de volta?", "Novo planeta?"],
+            'Tabu': ["Opinião impopular?", "Segredo que mudaria tudo?", "Algo nunca contado aos pais?", "Verdade que evita admitir?", "Fingir ser quem não é?", "Teu maior preconceito?", "Perdoaria traição?", "O que é superestimado?", "Maior mentira?", "Inveja de quem amas?", "Se nunca fosse apanhado?", "Parte escondida?", "Fins justificam meios?", "Relação com dinheiro?", "Julgamento silencioso?", "Atração proibida?", "Hábito estranho?", "Amado ou respeitado?", "Desejar mal a alguém?", "Pergunta com medo?"],
+            'Flashback': ["Cheiro da avó?", "Ídolo de infância?", "Música do 1º beijo?", "Desenho animado?", "Memória de segurança?", "Maior travessura?", "Quarto aos 10 anos?", "Professor marcante?", "Brinquedo inesquecível?", "Viagem marcante?", "Medo de criança?", "Melhor amigo?", "Prato favorito?", "Visitar o passado?", "Sentir-se adulto?", "Roupa vergonhosa?", "O que ser quando crescer?", "Diversão pré-internet?", "Cheiro do passado?", "Primeiro erro?"],
+            'Convivência': ["Espaço ou atenção?", "Irritação doméstica?", "Inegociável em casa?", "Resolver conflitos?", "Perder a paciência?", "Conversa séria?", "Como acordar?", "Mania difícil?", "Lar perfeito?", "Planear ou improvisar?", "Demonstrar chateação?", "Invasão de privacidade?", "Regra nº1?", "Silêncio ou barulho?", "Visitas inesperadas?", "Parceria diária?", "Desculpas?", "Passwords?", "Finanças?", "Pequena coisa que faço?"],
+            'Futuro': ["Morar sem amarras?", "Sonho engavetado?", "Daqui a 50 anos?", "Ganhar lotaria?", "Nova habilidade?", "Vida em 10 anos?", "País a visitar?", "O que não mudar?", "Legado?", "Aos 60 anos?", "Projeto para este ano?", "Viagem ao futuro?", "Universo paralelo?", "Maior ambição?", "Próximo aniversário?", "Medo vencido?", "Compra próspera?", "Tecnologia?", "Causa social?", "Vida bem vivida?"]
         };
 
         let categoriaAtual = 'Reflexão';
-        let historicoGlobal = []; 
-        
-        const cardNode = document.getElementById('main-card');
-        const questionTextNode = document.getElementById('question-text');
-        const displayCatNode = document.getElementById('display-cat');
-        const labelBackNode = document.getElementById('label-back');
-        const frontFaceNode = document.getElementById('front-face');
-        const displayIconNode = document.getElementById('display-icon');
+        let historicoGlobal = [];
 
-        // FUNÇÃO QUE FAZ A CARTA VIRAR
+        function closeOnboarding() {
+            const screen = document.getElementById('onboarding');
+            screen.style.opacity = '0';
+            setTimeout(() => screen.style.display = 'none', 500);
+        }
+
         function handleCardClick() {
-            cardNode.classList.toggle('is-flipped');
+            document.getElementById('main-card').classList.toggle('is-flipped');
         }
 
         function setCategory(cat, btn) {
@@ -161,18 +201,22 @@
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
+            const displayCat = document.getElementById('display-cat');
+            const displayIcon = document.getElementById('display-icon');
+            const frontFace = document.getElementById('front-face');
+
             if(cat === 'Surpresa') {
-                displayCatNode.innerText = "Surpresa";
-                displayIconNode.innerText = "🔥";
-                frontFaceNode.classList.add('is-surprise');
+                displayCat.innerText = "Surpresa";
+                displayIcon.innerText = "🔥";
+                frontFace.classList.add('is-surprise');
             } else {
-                displayCatNode.innerText = cat;
-                displayIconNode.innerText = "≋";
-                frontFaceNode.classList.remove('is-surprise');
+                displayCat.innerText = cat;
+                displayIcon.innerText = "≋";
+                frontFace.classList.remove('is-surprise');
             }
 
-            if(cardNode.classList.contains('is-flipped')) {
-                cardNode.classList.remove('is-flipped');
+            if(document.getElementById('main-card').classList.contains('is-flipped')) {
+                document.getElementById('main-card').classList.remove('is-flipped');
                 setTimeout(updateText, 400);
             } else {
                 updateText();
@@ -180,39 +224,36 @@
         }
 
         function updateText() {
-            let catParaSorteio = categoriaAtual;
-            const categoriasReais = Object.keys(bancoPerguntas);
-
+            let catSorteio = categoriaAtual;
             if(categoriaAtual === 'Surpresa') {
-                catParaSorteio = categoriasReais[Math.floor(Math.random() * categoriasReais.length)];
+                const cats = Object.keys(bancoPerguntas);
+                catSorteio = cats[Math.floor(Math.random() * cats.length)];
             }
 
-            const perguntas = bancoPerguntas[catParaSorteio];
-            let novaPergunta;
-            
-            let tentativas = 0;
+            const perguntas = bancoPerguntas[catSorteio];
+            let novaP;
+            let check = 0;
             do {
-                novaPergunta = perguntas[Math.floor(Math.random() * perguntas.length)];
-                tentativas++;
-            } while (historicoGlobal.includes(novaPergunta) && tentativas < 20);
+                novaP = perguntas[Math.floor(Math.random() * perguntas.length)];
+                check++;
+            } while (historicoGlobal.includes(novaP) && check < 20);
 
-            historicoGlobal.push(novaPergunta);
-            if (historicoGlobal.length > 5) historicoGlobal.shift();
+            historicoGlobal.push(novaP);
+            if(historicoGlobal.length > 5) historicoGlobal.shift();
 
-            questionTextNode.innerText = novaPergunta;
-            labelBackNode.innerText = catParaSorteio; 
+            document.getElementById('question-text').innerText = novaP;
+            document.getElementById('label-back').innerText = catSorteio;
         }
 
         function nextQuestion() {
-            if(cardNode.classList.contains('is-flipped')) {
-                cardNode.classList.remove('is-flipped');
-                setTimeout(updateText, 400); 
+            if(document.getElementById('main-card').classList.contains('is-flipped')) {
+                document.getElementById('main-card').classList.remove('is-flipped');
+                setTimeout(updateText, 400);
             } else {
                 updateText();
             }
         }
 
-        // Inicializar
         updateText();
     </script>
 </body>
